@@ -1,0 +1,228 @@
+@import './base.css';
+
+/* Override Vite default layouts */
+#app {
+  width: 100vw;
+  height: 100vh;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Ambient background outside the phone container on desktop */
+.ambient-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 30% 20%, #1f2d24 0%, #0d1410 70%);
+  z-index: 1;
+  overflow: hidden;
+}
+
+.ambient-bokeh {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(78, 110, 88, 0.15) 0%, rgba(78, 110, 88, 0) 70%);
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.bokeh-1 { top: -10%; left: 10%; }
+.bokeh-2 { bottom: -20%; right: 10%; }
+
+/* Glassmorphic backdrop frame for desktop */
+.phone-mockup-wrapper {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+}
+
+/* Smart phone mockup container */
+.phone-container {
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  max-height: 850px;
+  background-color: var(--color-bg-warm);
+  border: 10px solid #2c352f;
+  border-radius: 44px;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.7),
+    0 0 0 4px rgba(197, 168, 128, 0.3),
+    inset 0 0 10px rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+/* Speaker & Camera Notch on top of phone (simulated) */
+.phone-notch {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 20px;
+  background-color: #2c352f;
+  border-radius: 20px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-notch::before {
+  content: '';
+  width: 35px;
+  height: 4px;
+  background-color: #1a221d;
+  border-radius: 2px;
+}
+
+.phone-notch::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  width: 8px;
+  height: 8px;
+  background-color: #1a221d;
+  border-radius: 50%;
+}
+
+/* Screen area */
+.phone-screen {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  scroll-behavior: smooth;
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+  background-color: var(--color-bg-warm);
+}
+
+.phone-screen::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+/* If opened on true mobile device, disable mockup frame styles */
+@media (max-width: 480px) {
+  .phone-mockup-wrapper {
+    padding: 0;
+  }
+  .phone-container {
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .phone-notch {
+    display: none;
+  }
+}
+
+/* Floating Flower Petals */
+.petal-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 99;
+  overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  background: linear-gradient(135deg, #f7d6d8 0%, #f1b2b6 100%);
+  border-radius: 150% 0 150% 150%;
+  opacity: 0.75;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,0.08));
+  animation: fall linear infinite;
+  transform-origin: left top;
+}
+
+.heart-particle {
+  position: absolute;
+  color: rgba(225, 112, 122, 0.65);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+  animation: fall linear infinite;
+  transform-origin: left top;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate3d(0, -50px, 0) rotate(0deg) rotateY(0deg) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  90% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(100px, 105vh, 0) rotate(360deg) rotateY(180deg) scale(0.65);
+    opacity: 0;
+  }
+}
+
+/* Glass panel styling utility */
+.glass-panel {
+  background: var(--color-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Flex utilities */
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scroll lock and Navigation disable utilities during opening animation */
+.phone-screen.scroll-locked {
+  overflow-y: hidden !important;
+}
+
+.phone-footbar.nav-disabled {
+  pointer-events: none !important;
+  opacity: 0.6 !important;
+  filter: grayscale(35%) !important;
+  transition: opacity 0.5s ease, filter 0.5s ease;
+}
