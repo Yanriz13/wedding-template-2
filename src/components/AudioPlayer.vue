@@ -1,9 +1,26 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
+
+const props = defineProps({
+  url: {
+    type: String,
+    default: 'https://archive.org/download/westlifebeautifulinwhite_201911/Westlife%20-%20Beautiful%20in%20White.mp3'
+  }
+})
 
 const isPlaying = ref(false)
-const audioUrl = ref('https://archive.org/download/westlifebeautifulinwhite_201911/Westlife%20-%20Beautiful%20in%20White.mp3') // Shane Filan - Beautiful in White
 let audio = null
+
+watch(() => props.url, (newUrl) => {
+  if (audio) {
+    audio.pause()
+    audio = null
+  }
+  initAudio()
+  if (isPlaying.value) {
+    playMusic()
+  }
+})
 
 const playMusic = () => {
   if (!audio) {
@@ -33,7 +50,7 @@ const togglePlay = () => {
 }
 
 const initAudio = () => {
-  audio = new Audio(audioUrl.value)
+  audio = new Audio(props.url)
   audio.loop = true
   audio.volume = 0.5
 }

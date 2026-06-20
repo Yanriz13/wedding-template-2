@@ -1,6 +1,12 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 
+const props = defineProps({
+  groomNickname: { type: String, default: 'Yanuar' },
+  brideNickname: { type: String, default: 'Elsa' },
+  templateId: { type: Number, default: 1 }
+})
+
 const emit = defineEmits(['open', 'play-music'])
 
 const isOpen = ref(false)
@@ -12,6 +18,12 @@ const sparkles = ref([])
 const rotateX = ref(0)
 const rotateY = ref(0)
 const isHovered = ref(false)
+
+const initials = computed(() => {
+  const g = props.groomNickname ? props.groomNickname.trim().charAt(0).toUpperCase() : 'Y'
+  const b = props.brideNickname ? props.brideNickname.trim().charAt(0).toUpperCase() : 'E'
+  return { groom: g, bride: b }
+})
 
 const envelopeStyle = computed(() => {
   if (isOpen.value) {
@@ -116,15 +128,50 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="opening-overlay" :class="{ 'fade-out': isFullyOpened }">
+  <div class="opening-overlay" :class="['theme-' + templateId, { 'fade-out': isFullyOpened }]">
     <div class="overlay-mesh"></div>
     <div class="stars-bg"></div>
 
-    <div class="envelope-wrapper" :class="{ 'is-open': isOpen }">
+    <!-- TEMPLATE 2: LUXURY ROYAL GATE OPENING -->
+    <div v-if="templateId === 2" class="luxury-gate-wrapper" :class="{ 'gate-opened': isOpen }">
+      <div class="gate-container">
+        <!-- Left Door -->
+        <div class="gate-door left-door">
+          <div class="door-frame"></div>
+          <div class="door-pattern"></div>
+        </div>
+        
+        <!-- Right Door -->
+        <div class="gate-door right-door">
+          <div class="door-frame"></div>
+          <div class="door-pattern"></div>
+        </div>
+
+        <!-- Gold Plaque / Seal in the center -->
+        <div class="gate-seal-center" :class="{ 'seal-disappear': isOpen }" @click.stop="openInvitation">
+          <div class="seal-ring">
+            <span class="seal-initials">{{ initials.groom }} & {{ initials.bride }}</span>
+            <div class="seal-button-hint">
+              <span class="gold-sparkle-icon">✦</span>
+              <p class="buka-text">BUKA UNDANGAN</p>
+              <span class="gold-sparkle-icon">✦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Interactive hint -->
+      <div class="swipe-hint" :class="{ 'hide': isOpen }">
+        <p>Sentuh segel emas untuk membuka gerbang</p>
+      </div>
+    </div>
+
+    <!-- TEMPLATE 1 & 3: ENVELOPE OPENING -->
+    <div v-else class="envelope-wrapper" :class="{ 'is-open': isOpen }">
       <!-- Romantic Header -->
       <div class="invitation-intro">
         <span class="wedding-tag">UNDANGAN PERNIKAHAN</span>
-        <h1 class="wedding-couple-title">Yanuar & Elsa</h1>
+        <h1 class="wedding-couple-title">{{ groomNickname }} & {{ brideNickname }}</h1>
         <div class="intro-line"></div>
       </div>
       
@@ -177,12 +224,12 @@ onMounted(() => {
         <div class="wax-seal" :class="{ 'seal-broken': isOpen }" @click.stop="openInvitation">
           <div class="seal-half left">
             <div class="seal-half-inner">
-              <span class="seal-letters-left">Y</span>
+              <span class="seal-letters-left">{{ initials.groom }}</span>
             </div>
           </div>
           <div class="seal-half right">
             <div class="seal-half-inner">
-              <span class="seal-letters-right">E</span>
+              <span class="seal-letters-right">{{ initials.bride }}</span>
             </div>
           </div>
           <div class="seal-heart-center">❤</div>
@@ -205,13 +252,36 @@ onMounted(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at center, #1a2720 0%, #080f0a 100%);
   z-index: 1000;
   display: flex;
   justify-content: center;
   align-items: center;
   overflow: hidden;
   transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.opening-overlay.theme-1 {
+  background: radial-gradient(circle at center, #1a2720 0%, #080f0a 100%);
+}
+
+.opening-overlay.theme-2 {
+  background: radial-gradient(circle at center, #092114 0%, #030e08 100%);
+  --color-primary: #0a2e1d;
+  --color-primary-dark: #051a10;
+  --color-accent: #d4af37;
+  --color-accent-light: #fdfaf0;
+  --color-bg-warm: #fafaf7;
+  --color-border: rgba(212, 175, 55, 0.3);
+}
+
+.opening-overlay.theme-3 {
+  background: radial-gradient(circle at center, #3b281f 0%, #1e120c 100%);
+  --color-primary: #8e624b;
+  --color-primary-dark: #633f2e;
+  --color-accent: #c5a880;
+  --color-accent-light: #faf6f2;
+  --color-bg-warm: #faf5f0;
+  --color-border: #ebdcd5;
 }
 
 .opening-overlay.fade-out {
@@ -600,5 +670,152 @@ onMounted(() => {
 @keyframes bounce {
   from { transform: translateY(0); }
   to { transform: translateY(-8px); }
+}
+/* 3D Gate Wrapper */
+.luxury-gate-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  perspective: 1200px;
+  box-sizing: border-box;
+}
+
+.gate-container {
+  position: relative;
+  width: 320px;
+  height: 440px;
+  transform-style: preserve-3d;
+}
+
+.gate-door {
+  position: absolute;
+  top: 0;
+  width: 160px;
+  height: 440px;
+  background: linear-gradient(135deg, #092114 0%, #030e08 100%);
+  border: 2px solid #d4af37;
+  box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.3);
+  transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gate-door.left-door {
+  left: 0;
+  border-right: 1px solid rgba(212, 175, 55, 0.5);
+  transform-origin: left center;
+  border-radius: 12px 0 0 12px;
+}
+
+.gate-door.right-door {
+  right: 0;
+  border-left: 1px solid rgba(212, 175, 55, 0.5);
+  transform-origin: right center;
+  border-radius: 0 12px 12px 0;
+}
+
+/* Door patterns */
+.door-frame {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  right: 15px;
+  bottom: 15px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.door-pattern {
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  right: 30px;
+  bottom: 30px;
+  border: 1px dashed rgba(212, 175, 55, 0.1);
+  background-image: radial-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+/* Swinging open animation triggers */
+.gate-opened .gate-door.left-door {
+  transform: rotateY(-110deg);
+}
+
+.gate-opened .gate-door.right-door {
+  transform: rotateY(110deg);
+}
+
+/* Central Gold Seal Plaque */
+.gate-seal-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  z-index: 10;
+  cursor: pointer;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s;
+}
+
+.seal-ring {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0a2e1d 0%, #030e08 100%);
+  border: 3px double #d4af37;
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.6),
+    inset 0 0 15px rgba(212, 175, 55, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.gate-seal-center:hover .seal-ring {
+  transform: scale(1.05);
+  border-color: #ffffff;
+}
+
+.seal-initials {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  letter-spacing: 1px;
+}
+
+.seal-button-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.buka-text {
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #d4af37;
+  letter-spacing: 1px;
+}
+
+.gold-sparkle-icon {
+  color: #d4af37;
+  font-size: 0.6rem;
+  animation: spinSlow 3s linear infinite;
+}
+
+.seal-disappear {
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  pointer-events: none;
 }
 </style>

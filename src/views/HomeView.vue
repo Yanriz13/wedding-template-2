@@ -478,7 +478,7 @@ onMounted(() => {
       </p>
       <p class="footer-thankyou">Terima Kasih</p>
       <h3 class="footer-sign">Yanuar & Elsa</h3>
-      <p class="credits">Made with ❤ by Antigravity</p>
+      <p class="credits">© Nuansa Wedding by Elsa</p>
     </footer>
   </div>
 </template>

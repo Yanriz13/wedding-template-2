@@ -1,27 +1,51 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
-const accounts = ref([
-  {
-    bankName: 'Bank BCA',
-    accountNumber: '8620987123',
-    accountHolder: 'Yanuar Rizki',
-    copied: false
-  },
-  {
-    bankName: 'Bank Mandiri',
-    accountNumber: '1370019283746',
-    accountHolder: 'Elsa Novitasari',
-    copied: false
+const props = defineProps({
+  gift: {
+    type: Object,
+    default: null
   }
-])
+})
+
+const copiedIndex = ref(-1)
+
+const accounts = computed(() => {
+  if (props.gift && props.gift.accountNumber) {
+    return [
+      {
+        bankName: props.gift.bankName || 'Bank BCA',
+        accountNumber: props.gift.accountNumber,
+        accountHolder: props.gift.accountHolder || 'Mempelai',
+        copied: copiedIndex.value === 0
+      }
+    ]
+  }
+  
+  return [
+    {
+      bankName: 'Bank BCA',
+      accountNumber: '8620987123',
+      accountHolder: 'Yanuar Rizki',
+      copied: copiedIndex.value === 0
+    },
+    {
+      bankName: 'Bank Mandiri',
+      accountNumber: '1370019283746',
+      accountHolder: 'Elsa Novitasari',
+      copied: copiedIndex.value === 1
+    }
+  ]
+})
 
 const copyToClipboard = (account, index) => {
   navigator.clipboard.writeText(account.accountNumber)
     .then(() => {
-      accounts.value[index].copied = true
+      copiedIndex.value = index
       setTimeout(() => {
-        accounts.value[index].copied = false
+        if (copiedIndex.value === index) {
+          copiedIndex.value = -1
+        }
       }, 2000)
     })
     .catch((err) => {
